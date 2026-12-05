@@ -6,31 +6,28 @@ How `retain` uses Vibe Kanban alongside Matt Pocock's engineering skills.
 
 - **GitHub Issues (`DmitryBMsk/retain`)** are the single source of truth for specs, wayfinder maps, triage, and tickets (`to-spec`, `to-tickets`, `wayfinder`, `triage`). See `docs/agents/issue-tracker.md`.
 - **Vibe Kanban** (`vibe_kanban` MCP / local app) manages isolated git worktree workspaces and coding-agent sessions (`start_workspace`, `create_session`, `run_session_prompt`, `list_workspaces`).
-- **VK Cloud Issues API note**: Local Vibe Kanban MCP (`list_repos`, `list_workspaces`, `start_workspace`) is active; remote VK Cloud Issues API (`list_organizations`) is not used as the issue tracker for this repo.
+- **Remote Server / Boards**: The local Vibe Kanban app connects to the self-hosted remote server on `localhost:3000` (Docker Compose) for organizations and project boards (`list_organizations`, `list_projects`, `list_issues`). GitHub Issues remain canonical; one-way mirroring to a Vibe Kanban board is optional via `gh_to_vk.py --repo DmitryBMsk/retain`.
 
 ## Recommended Vibe Kanban Repository Scripts
 
-Once `/Users/dmitrybakhtin/PythonHome/retain` is registered in Vibe Kanban, configure these scripts (via `update_setup_script` / `update_cleanup_script` or in Repository Settings):
+Once the repo root is registered in Vibe Kanban, configure these scripts (via `update_setup_script` / `update_cleanup_script` or in Repository Settings):
 
 - **Setup script** (runs when initializing a new worktree workspace):
   ```bash
   #!/usr/bin/env bash
   set -euo pipefail
-  gh repo set-default DmitryBMsk/retain
-  swift package resolve
+  if [ "$(git config remote.origin.gh-resolved 2>/dev/null || true)" != "base" ]; then
+    gh repo set-default DmitryBMsk/retain
+  fi
+  if [ "$(xcode-select -p 2>/dev/null || true)" != "/Library/Developer/CommandLineTools" ]; then
+    swift package resolve
+  else
+    echo "Skipping swift package resolve: CommandLineTools active (full Xcode 15.4+ required)" >&2
+  fi
   ```
-- **Cleanup script** (runs when tearing down a workspace):
-  ```bash
-  #!/usr/bin/env bash
-  set -euo pipefail
-  rm -rf .build dist
-  ```
+- **Cleanup script**: leave empty. Vibe Kanban `0.1.47` chains `cleanup_script` after successful coding turns while the workspace is still active, so deleting `.build` or `dist` would discard SwiftPM checkouts, build caches, and `dist/Retain.app` before review.
 - **Dev server script**: leave empty — `Retain` is a native macOS app; run manually when needed with `swift build && .build/debug/Retain`.
 
-## Local Toolchain Status
+## Swift Toolchain Requirement
 
-Observed during setup (`2026-12-05`):
-- Active developer directory (`xcode-select -p`): `/Library/Developer/CommandLineTools` (Apple Swift `6.4.2`, `MacOSX27.2.sdk`); no `/Applications/Xcode*.app` is installed and `XCTest` is not present in CommandLineTools.
-- `swift package resolve` fails at manifest linking (`error: 'retain': Invalid manifest` / `Undefined symbols for architecture arm64: "PackageDescription.Package.__allocating_init(...)"`), so `swift build` and `swift test` cannot run until full Xcode (`15.4+`, selected via `sudo xcode-select -s`) is installed.
-- Until Xcode is installed and selected, remove `swift package resolve` from the Vibe Kanban setup script (keep only `gh repo set-default DmitryBMsk/retain`) if creating workspaces immediately.
-
+- Full **Xcode 15.4+** (selected via `sudo xcode-select -s`) is required to run `swift package resolve`, `swift build`, and `swift test` (`Tests/RetainTests/` depends on `XCTest`, which is not included in `/Library/Developer/CommandLineTools`).
