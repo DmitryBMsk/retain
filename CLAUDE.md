@@ -367,6 +367,10 @@ Issues and specs live as GitHub issues in `DmitryBMsk/retain` (via the `gh` CLI;
 
 The five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
+### Wayfinder labels
+
+Five labels (`wayfinder:map` plus four ticket types). Bootstrap on a new fork with `./scripts/bootstrap-wayfinder-labels.sh`. See `docs/agents/wayfinder-labels.md`.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
