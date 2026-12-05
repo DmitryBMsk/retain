@@ -2,7 +2,7 @@
 
 Native macOS app that aggregates AI conversations from multiple platforms into a unified, searchable knowledge base with intelligent learning extraction.
 
-**GitHub:** https://github.com/BayramAnnakov/retain
+**GitHub:** https://github.com/DmitryBMsk/retain (fork of https://github.com/BayramAnnakov/retain)
 
 ## Architecture
 
@@ -356,3 +356,21 @@ The `sign-and-notarize.sh` script handles DMG creation with a cascade of fallbac
 3. **Sparse image method** - workaround for "Operation not permitted" errors on some systems
 
 All methods include the Applications symlink for drag-to-install support.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `DmitryBMsk/retain` (via the `gh` CLI; default repo set to `DmitryBMsk/retain`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
+
+### Vibe Kanban
+
+Worktree-isolated agent workspaces and execution run via Vibe Kanban (`vibe_kanban` MCP / local app). See `docs/agents/vibe-kanban.md`.

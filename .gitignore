@@ -72,3 +72,6 @@ docs/SEARCH.md
 docs/WEB_SYNC.md
 docs/ARCHITECTURE.md
 retain-video/
+
+# Agent worktrees
+.worktrees/
